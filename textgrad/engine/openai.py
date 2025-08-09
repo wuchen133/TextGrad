@@ -191,6 +191,34 @@ class ChatOpenAI(BaseOpenAIEngine):
             )
 
 
+class ChatQwen(BaseOpenAIEngine):
+    def __init__(
+        self,
+        model_string: str = "qwen-flash",
+        system_prompt: str = BaseOpenAIEngine.DEFAULT_SYSTEM_PROMPT,
+        is_multimodal: bool = False,
+        **kwargs,
+    ):
+        """
+        :param model_string:
+        :param system_prompt:
+        """
+        root = platformdirs.user_cache_dir("textgrad")
+        cache_path = os.path.join(root, f"cache_qwen_{model_string}.db")
+
+        super().__init__(cache_path, system_prompt, model_string, is_multimodal)
+
+        if os.getenv("DASHSCOPE_API_KEY") is None:
+            raise ValueError(
+                "Please set the DASHSCOPE_API_KEY environment variable if you'd like to use Qwen models."
+            )
+        self.client = OpenAI(
+        api_key=os.getenv("DASHSCOPE_API_KEY"),
+        base_url="https://dashscope.aliyuncs.com/compatible-mode/v1",
+        )
+
+ 
+
 class AzureChatOpenAI(BaseOpenAIEngine):
     def __init__(
         self,
